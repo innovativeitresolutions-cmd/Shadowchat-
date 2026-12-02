@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - recovery/export-source-archive
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read

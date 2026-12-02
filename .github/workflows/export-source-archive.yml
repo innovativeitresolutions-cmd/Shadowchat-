@@ -1,0 +1,48 @@
+name: Recovery source archive
+
+on:
+  push:
+    branches:
+      - recovery/export-source-archive
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact pushed source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build source ZIP and provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=zip --output=dist/SKYCOIN4444_Shadowchat_Engineering_Beta_Source.zip HEAD
+          {
+            echo "Repository: innovativeitresolutions-cmd/Shadowchat-"
+            echo "Branch: ${GITHUB_REF_NAME}"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Archive: SKYCOIN4444_Shadowchat_Engineering_Beta_Source.zip"
+            echo
+            echo "This is the tracked source snapshot from the exact commit above."
+            echo "It is an engineering-beta baseline, not a production-certified release."
+          } > dist/PROVENANCE.txt
+          (cd dist && sha256sum SKYCOIN4444_Shadowchat_Engineering_Beta_Source.zip > SHA256SUMS.txt)
+          ls -lh dist
+
+      - name: Publish downloadable ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SKYCOIN4444-Shadowchat-source
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
